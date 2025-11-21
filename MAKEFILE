@@ -1,0 +1,46 @@
+.PHONY: help up down logs db-up db-down backend-run backend-test frontend-install frontend-dev frontend-build clean
+
+help: ## Show this help message
+	@echo 'Usage: make [target]'
+	@echo ''
+	@echo 'Available targets:'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
+
+up: ## Start all services (PostgreSQL)
+	docker compose up -d postgres
+
+down: ## Stop all services
+	docker compose down
+
+logs: ## Show Docker logs
+	docker compose logs -f postgres
+
+db-up: up ## Alias for up
+
+db-down: down ## Alias for down
+
+backend-run: ## Run backend Spring Boot application
+	cd backend && ./gradlew :apps:api:bootRun
+
+backend-test: ## Run backend tests
+	cd backend && ./gradlew test
+
+backend-build: ## Build backend
+	cd backend && ./gradlew build
+
+frontend-install: ## Install frontend dependencies
+	cd frontend && npm install
+
+frontend-dev: ## Run frontend in development mode
+	cd frontend && npm run dev
+
+frontend-build: ## Build frontend for production
+	cd frontend && npm run build
+
+frontend-test: ## Run frontend linter
+	cd frontend && npm run lint
+
+clean: ## Clean build artifacts
+	cd backend && ./gradlew clean
+	cd frontend && rm -rf .next node_modules
+
